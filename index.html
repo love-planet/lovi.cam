@@ -771,5 +771,63 @@
       }, 1000);
     })();
   </script>
+
+  <!-- 3-second countdown for the first mobile button only. -->
+  <script>
+    (function () {
+      if (!document.documentElement.classList.contains('show-mobile-actions')) return;
+
+      var button = document.getElementById('mobile-start-chat');
+      var label = document.getElementById('mobile-start-chat-text');
+      if (!button || !label) return;
+
+      var originalText = label.textContent;
+      var language = (navigator.language ||
+        (navigator.languages && navigator.languages[0]) || 'en').toLowerCase();
+      var russian = /^ru(?:-|$)/.test(language);
+      var seconds = 3;
+      var oldAriaDisabled = button.getAttribute('aria-disabled');
+      var oldTabIndex = button.getAttribute('tabindex');
+
+      button.setAttribute('aria-disabled', 'true');
+      button.setAttribute('tabindex', '-1');
+
+      function showCountdown() {
+        label.textContent = russian
+          ? 'Подождите ' + seconds + ' сек.'
+          : 'Please wait ' + seconds + ' sec.';
+      }
+
+      function blockDuringCountdown(event) {
+        if (seconds > 0) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }
+
+      button.addEventListener('click', blockDuringCountdown, true);
+      showCountdown();
+
+      var timer = window.setInterval(function () {
+        seconds -= 1;
+        if (seconds <= 0) {
+          window.clearInterval(timer);
+          label.textContent = originalText;
+          button.removeAttribute('aria-disabled');
+          if (oldAriaDisabled !== null) {
+            button.setAttribute('aria-disabled', oldAriaDisabled);
+          }
+          button.removeAttribute('tabindex');
+          if (oldTabIndex !== null) {
+            button.setAttribute('tabindex', oldTabIndex);
+          }
+          button.removeEventListener('click', blockDuringCountdown, true);
+          return;
+        }
+        showCountdown();
+      }, 1000);
+    })();
+  </script>
+
 </body>
 </html>
